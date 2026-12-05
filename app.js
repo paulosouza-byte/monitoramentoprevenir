@@ -428,18 +428,20 @@ function mostrarLogin() {
 // ABERTURA DE MÓDULOS
 // ============================================================
 
-function _urlModulo(modulo) {
-  return CONFIG.URL_WEB_APP +
+function _urlModulo(modulo, extras) {
+  let url = CONFIG.URL_WEB_APP +
     '?modulo=' + encodeURIComponent(modulo) +
     '&usuario=' + encodeURIComponent(usuarioAtual);
+  if (extras && extras.placa) url += '&placa=' + encodeURIComponent(extras.placa);
+  return url;
 }
 
-function abrirModulo(modulo) {
+function abrirModulo(modulo, extras) {
   moduloAtual = modulo;
   frameContainer.classList.remove('sem-modulo');
   frameContainer.classList.add('carregando');
   loaderMostrar('Carregando módulo...');
-  frameNovaOS.src = _urlModulo(modulo);
+  frameNovaOS.src = _urlModulo(modulo, extras);
   _renderizarTela();
 }
 
@@ -497,6 +499,27 @@ document.querySelectorAll('#telaSubBloqueioRetiradas .menu-card').forEach(functi
 });
 
 document.getElementById('btnMenu').addEventListener('click', mostrarMenu);
+
+// ---------- ABRIR MÓDULO A PARTIR DE DENTRO DE OUTRO MÓDULO ----------
+// Ex.: botão "Criar Nova OS" da tela Novas Instalações abre a Nova OS aqui mesmo.
+const MODULOS_VIA_MENSAGEM = ['novaos'];
+
+window.addEventListener('message', function (ev) {
+  const origemOk = /^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/i.test(ev.origin) ||
+                   ev.origin === 'https://script.google.com';
+  if (!origemOk) return;
+
+  const d = ev.data;
+  if (!d || d.tipo !== 'prevenir:abrirModulo') return;
+  if (!_layoutLogado()) return;
+  if (MODULOS_VIA_MENSAGEM.indexOf(d.modulo) === -1) return;
+  if (!temPermissao(d.modulo)) return;
+
+  const placa = String(d.placa || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  abrirModulo(d.modulo, { placa: placa });
+
+  try { ev.source.postMessage({ tipo: 'prevenir:ack' }, ev.origin); } catch (e) { /* noop */ }
+});
 
 frameNovaOS.addEventListener('load', function () {
   frameContainer.classList.remove('carregando');
