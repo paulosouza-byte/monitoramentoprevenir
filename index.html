@@ -394,6 +394,54 @@
   @media (max-width: 420px) {
     #zoomWidget input[type=range] { width: 60px; }
   }
+
+  /* ---------- ORGANIZAÇÃO DO MENU (lista / grade / lista + tela) ---------- */
+  #areaSistema { position: relative; z-index: 1; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+
+  .layout-switch { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--borda); border-radius: 999px; background: var(--sec-bg); }
+  #barraLogado .layout-btn {
+    width: 34px; height: 30px; padding: 0; margin: 0; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; border: 1px solid transparent; color: var(--sec-txt); box-shadow: none;
+  }
+  #barraLogado .layout-btn svg { width: 16px; height: 16px; display: block; }
+  #barraLogado .layout-btn:hover { color: var(--txt); background: var(--sec-bg); }
+  #barraLogado .layout-btn.ativo { color: #fff; background: var(--acc2); border-color: var(--acc); }
+
+  #frameVazio {
+    display: none; flex: 1 1 auto; align-items: center; justify-content: center; text-align: center;
+    color: var(--txt2); font-size: 14px; letter-spacing: 0.5px; padding: 24px;
+  }
+  #frameContainer.sem-modulo #frameNovaOS { display: none; }
+
+  /* LISTA */
+  body.layout-lista .menu-grid { grid-template-columns: 1fr; max-width: 640px; gap: 8px; }
+  body.layout-lista .menu-card { padding: 12px 18px; border-radius: 14px; }
+  body.layout-lista .menu-card:hover { transform: translateX(3px); }
+
+  /* LISTA À ESQUERDA + TELA À DIREITA */
+  body.layout-split.logado { height: calc(100vh / var(--zoom, 1)); overflow: hidden; }
+  body.layout-split #areaSistema { flex-direction: row; overflow: hidden; }
+  body.layout-split #telaMenu,
+  body.layout-split #telaSubEquipamentos,
+  body.layout-split #telaSubBloqueioRetiradas,
+  body.layout-split #telaSubAgendamentos {
+    flex: 0 0 340px; width: 340px; max-width: 45%; padding: 14px;
+    border-right: 1px solid var(--borda-fraca); background: var(--barra2); backdrop-filter: blur(6px);
+  }
+  body.layout-split .menu-grid { grid-template-columns: 1fr; max-width: none; gap: 8px; }
+  body.layout-split .menu-card { padding: 10px 14px; gap: 12px; border-radius: 12px; }
+  body.layout-split .menu-card:hover { transform: translateX(3px); }
+  body.layout-split .menu-card.ativo { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 8px 24px rgba(1,162,216,0.25); }
+  body.layout-split .menu-icon { width: 38px; height: 38px; }
+  body.layout-split .menu-icon svg { width: 19px; height: 19px; }
+  body.layout-split .menu-desc { font-size: 12px; }
+  body.layout-split #frameContainer { flex: 1 1 auto; min-width: 0; }
+  body.layout-split #frameContainer.sem-modulo #frameVazio { display: flex; }
+
+  @media (max-width: 760px) {
+    .layout-switch .layout-btn[data-layout="split"] { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -467,10 +515,23 @@
 <div id="barraLogado">
   <span>Logado como <span class="nome" id="nomeLogado"></span></span>
   <div class="acoes">
+    <div class="layout-switch" role="group" aria-label="Organização do menu">
+      <button type="button" class="layout-btn" data-layout="lista" title="Lista" aria-label="Exibir em lista">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+      </button>
+      <button type="button" class="layout-btn" data-layout="grade" title="Grade" aria-label="Exibir em grade">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </button>
+      <button type="button" class="layout-btn" data-layout="split" title="Lista à esquerda e sistema à direita" aria-label="Exibir lista à esquerda e sistema à direita">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+      </button>
+    </div>
     <button type="button" id="btnMenu" class="secundario">Menu</button>
     <button type="button" id="btnSair" class="secundario">Sair</button>
   </div>
 </div>
+
+<div id="areaSistema">
 
 <div id="telaMenu">
   <div class="menu-grid">
@@ -849,7 +910,8 @@
   </div>
 </div>
 
-<div id="frameContainer">
+<div id="frameContainer" class="sem-modulo">
+  <div id="frameVazio">Selecione um item da lista para abrir aqui.</div>
   <iframe id="frameNovaOS" title="M&oacute;dulo do sistema" loading="lazy"></iframe>
   <div id="loader" role="status" aria-live="polite">
     <div class="loader-anel">
@@ -871,6 +933,8 @@
     </div>
     <div class="loader-txt" id="loaderTxt">Carregando...</div>
   </div>
+</div>
+
 </div>
 
 <div id="zoomWidget" aria-label="Controle de zoom">
