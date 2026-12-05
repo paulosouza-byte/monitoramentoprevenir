@@ -197,6 +197,77 @@ function aplicarPermissoes() {
 // NAVEGAÇÃO
 // ============================================================
 
+// ============================================================
+// TELA DE CARREGAMENTO (círculo de progresso até 100%)
+// ============================================================
+const LOADER = {
+  el: document.getElementById('loader'),
+  arco: document.getElementById('loaderArco'),
+  pct: document.getElementById('loaderPct'),
+  txt: document.getElementById('loaderTxt'),
+  CIRC: 552.92,
+  TETO: 92,
+  p: 0,
+  raf: 0,
+  timer: 0,
+  timerLimite: 0
+};
+
+function _loaderRender(p) {
+  LOADER.p = p;
+  LOADER.arco.style.strokeDashoffset = String(LOADER.CIRC * (1 - p / 100));
+  LOADER.pct.style.setProperty('--p', String(Math.round(p)));
+}
+
+function _loaderCancelar() {
+  cancelAnimationFrame(LOADER.raf);
+  clearTimeout(LOADER.timer);
+  clearTimeout(LOADER.timerLimite);
+}
+
+function loaderMostrar(texto) {
+  _loaderCancelar();
+  LOADER.el.classList.remove('saindo');
+  LOADER.el.classList.add('on');
+  LOADER.txt.textContent = texto || 'Carregando módulo...';
+  _loaderRender(0);
+
+  const t0 = performance.now();
+  (function passo(agora) {
+    const p = LOADER.TETO * (1 - Math.exp(-(agora - t0) / 1800));
+    _loaderRender(p);
+    LOADER.raf = requestAnimationFrame(passo);
+  })(t0);
+
+  LOADER.timerLimite = setTimeout(loaderConcluir, CONFIG.TIMEOUT_MODULO_MS);
+}
+
+function loaderConcluir() {
+  if (!LOADER.el.classList.contains('on')) return;
+  _loaderCancelar();
+  const de = LOADER.p;
+  const t0 = performance.now();
+  const DUR = 350;
+  (function passo(agora) {
+    const k = Math.min(1, (agora - t0) / DUR);
+    _loaderRender(de + (100 - de) * k);
+    if (k < 1) {
+      LOADER.raf = requestAnimationFrame(passo);
+    } else {
+      LOADER.timer = setTimeout(function () {
+        LOADER.el.classList.add('saindo');
+        LOADER.timer = setTimeout(loaderParar, 400);
+      }, 250);
+    }
+  })(t0);
+}
+
+function loaderParar() {
+  _loaderCancelar();
+  LOADER.el.classList.remove('on', 'saindo');
+  _loaderRender(0);
+}
+
 // ---------- LAYOUT DO MENU (lista / grade / split) ----------
 const LAYOUT = {
   STORAGE_KEY: 'layoutMenu',
@@ -245,6 +316,7 @@ function _limparIframe() {
   moduloAtual = '';
   frameContainer.classList.add('sem-modulo');
   frameContainer.classList.remove('carregando');
+  loaderParar();
   try { frameNovaOS.src = 'about:blank'; } catch (e) { /* noop */ }
   _marcarAtivo();
 }
@@ -366,6 +438,7 @@ function abrirModulo(modulo) {
   moduloAtual = modulo;
   frameContainer.classList.remove('sem-modulo');
   frameContainer.classList.add('carregando');
+  loaderMostrar('Carregando módulo...');
   frameNovaOS.src = _urlModulo(modulo);
   _renderizarTela();
 }
@@ -427,6 +500,7 @@ document.getElementById('btnMenu').addEventListener('click', mostrarMenu);
 
 frameNovaOS.addEventListener('load', function () {
   frameContainer.classList.remove('carregando');
+  if (moduloAtual) loaderConcluir();
 });
 
 // ============================================================
