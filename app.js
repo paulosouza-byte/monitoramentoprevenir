@@ -77,6 +77,7 @@ function _zoomAplicar(valor) {
   const v = Math.max(ZOOM.MIN, Math.min(ZOOM.MAX, valor));
   ZOOM.atual = v;
   document.body.style.zoom = (v / 100);
+  document.documentElement.style.setProperty('--zoom', v / 100);
   if (!document.body.style.zoom) {
     document.documentElement.style.fontSize = (16 * v / 100) + 'px';
   }
@@ -196,8 +197,115 @@ function aplicarPermissoes() {
 // NAVEGAÇÃO
 // ============================================================
 
+// ---------- LAYOUT DO MENU (lista / grade / split) ----------
+const LAYOUT = {
+  STORAGE_KEY: 'layoutMenu',
+  VALIDOS: ['lista', 'grade', 'split'],
+  DEFAULT: 'grade',
+  MIN_LARGURA_SPLIT: 760,
+  preferido: 'grade'
+};
+
+let telaAtual = 'menu';
+let moduloAtual = '';
+
+function _layoutEfetivo() {
+  if (LAYOUT.preferido === 'split' && window.innerWidth < LAYOUT.MIN_LARGURA_SPLIT) return 'grade';
+  return LAYOUT.preferido;
+}
+
+function _isSplit() {
+  return _layoutEfetivo() === 'split';
+}
+
+function _marcarAtivo() {
+  document.querySelectorAll('.menu-card').forEach(function (card) {
+    const m = card.getAttribute('data-modulo');
+    card.classList.toggle('ativo', !!m && m === moduloAtual);
+  });
+}
+
+function _telaPorNome(nome) {
+  return {
+    menu: telaMenu,
+    agendamentos: telaSubAgendamentos,
+    equipamentos: telaSubEquipamentos,
+    bloqueio_retiradas: telaSubBloqueioRetiradas
+  }[nome] || telaMenu;
+}
+
+function _esconderTelasMenu() {
+  telaMenu.style.display = 'none';
+  telaSubAgendamentos.style.display = 'none';
+  telaSubEquipamentos.style.display = 'none';
+  telaSubBloqueioRetiradas.style.display = 'none';
+}
+
 function _limparIframe() {
+  moduloAtual = '';
+  frameContainer.classList.add('sem-modulo');
+  frameContainer.classList.remove('carregando');
   try { frameNovaOS.src = 'about:blank'; } catch (e) { /* noop */ }
+  _marcarAtivo();
+}
+
+function _aplicarClasseLayout() {
+  document.body.classList.remove('layout-lista', 'layout-grade', 'layout-split');
+  document.body.classList.add('layout-' + _layoutEfetivo());
+  document.querySelectorAll('.layout-btn').forEach(function (b) {
+    const ativo = b.getAttribute('data-layout') === LAYOUT.preferido;
+    b.classList.toggle('ativo', ativo);
+    b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+  });
+}
+
+function _layoutLogado() {
+  return barraLogado.style.display === 'flex';
+}
+
+function _renderizarTela() {
+  _esconderTelasMenu();
+  _telaPorNome(telaAtual).style.display = 'block';
+  if (_isSplit()) {
+    frameContainer.style.display = 'flex';
+  } else if (moduloAtual) {
+    _telaPorNome(telaAtual).style.display = 'none';
+    frameContainer.style.display = 'flex';
+  } else {
+    frameContainer.style.display = 'none';
+  }
+  _marcarAtivo();
+}
+
+function definirLayout(modo, persistir) {
+  if (LAYOUT.VALIDOS.indexOf(modo) === -1) modo = LAYOUT.DEFAULT;
+  LAYOUT.preferido = modo;
+  if (persistir) {
+    try { localStorage.setItem(LAYOUT.STORAGE_KEY, modo); } catch (e) { /* noop */ }
+  }
+  _aplicarClasseLayout();
+  if (_layoutLogado()) _renderizarTela();
+}
+
+function _layoutInit() {
+  try {
+    const salvo = localStorage.getItem(LAYOUT.STORAGE_KEY);
+    LAYOUT.preferido = LAYOUT.VALIDOS.indexOf(salvo) !== -1 ? salvo : LAYOUT.DEFAULT;
+  } catch (e) {
+    LAYOUT.preferido = LAYOUT.DEFAULT;
+  }
+  _aplicarClasseLayout();
+
+  document.querySelectorAll('.layout-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      definirLayout(b.getAttribute('data-layout'), true);
+    });
+  });
+
+  window.addEventListener('resize', function () {
+    _aplicarClasseLayout();
+    if (_layoutLogado()) _renderizarTela();
+  });
 }
 
 function mostrarLogado(nome, permissoes) {
@@ -205,6 +313,7 @@ function mostrarLogado(nome, permissoes) {
   permissoesAtuais = (permissoes && permissoes.length) ? permissoes : ['TODOS'];
   telaLogin.style.display = 'none';
   barraLogado.style.display = 'flex';
+  document.body.classList.add('logado');
   document.getElementById('nomeLogado').textContent = nome;
   _zoomMostrar(true);
   aplicarPermissoes();
@@ -212,37 +321,26 @@ function mostrarLogado(nome, permissoes) {
 }
 
 function _esconderTodasAsTelas() {
-  telaMenu.style.display = 'none';
-  telaSubAgendamentos.style.display = 'none';
-  telaSubEquipamentos.style.display = 'none';
-  telaSubBloqueioRetiradas.style.display = 'none';
+  _esconderTelasMenu();
   frameContainer.style.display = 'none';
   _limparIframe();
 }
 
-function mostrarMenu() {
-  _esconderTodasAsTelas();
-  telaMenu.style.display = 'block';
+function _mostrarTela(nome) {
+  telaAtual = nome;
+  if (!_isSplit()) _limparIframe();
+  _renderizarTela();
 }
 
-function mostrarSubAgendamentos() {
-  _esconderTodasAsTelas();
-  telaSubAgendamentos.style.display = 'block';
-}
-
-function mostrarSubEquipamentos() {
-  _esconderTodasAsTelas();
-  telaSubEquipamentos.style.display = 'block';
-}
-
-function mostrarSubBloqueioRetiradas() {
-  _esconderTodasAsTelas();
-  telaSubBloqueioRetiradas.style.display = 'block';
-}
+function mostrarMenu() { _mostrarTela('menu'); }
+function mostrarSubAgendamentos() { _mostrarTela('agendamentos'); }
+function mostrarSubEquipamentos() { _mostrarTela('equipamentos'); }
+function mostrarSubBloqueioRetiradas() { _mostrarTela('bloqueio_retiradas'); }
 
 function mostrarLogin() {
   telaLogin.style.display = 'block';
   barraLogado.style.display = 'none';
+  document.body.classList.remove('logado');
   _esconderTodasAsTelas();
   _zoomMostrar(false);
 
@@ -265,10 +363,11 @@ function _urlModulo(modulo) {
 }
 
 function abrirModulo(modulo) {
-  _esconderTodasAsTelas();
-  frameContainer.style.display = 'flex';
+  moduloAtual = modulo;
+  frameContainer.classList.remove('sem-modulo');
   frameContainer.classList.add('carregando');
   frameNovaOS.src = _urlModulo(modulo);
+  _renderizarTela();
 }
 
 function abrirModuloEmNovaAba(modulo) {
@@ -335,6 +434,7 @@ frameNovaOS.addEventListener('load', function () {
 // ============================================================
 
 _zoomInit();
+_layoutInit();
 
 try {
   const userLogado = localStorage.getItem('usuarioLogado');
