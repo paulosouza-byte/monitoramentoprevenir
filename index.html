@@ -442,6 +442,14 @@
   @media (max-width: 760px) {
     .layout-switch .layout-btn[data-layout="split"] { display: none; }
   }
+
+  /* ---------- FRASE DO DIA ---------- */
+  .frase-dia { display: none; max-width: 640px; margin: 28px auto 0; padding: 0 12px; text-align: center; font-family: var(--fonte); }
+  .frase-dia.on { display: block; }
+  .frase-dia .fd-titulo { font-size: 11px; letter-spacing: 2px; color: var(--acc); margin-bottom: 10px; opacity: 0.85; }
+  .frase-dia .fd-texto { font-size: 16px; line-height: 1.5; color: var(--txt2); font-style: italic; }
+  .frase-dia .fd-ref { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--acc); letter-spacing: 0.5px; }
+  body.layout-split .frase-dia { display: none; }
 </style>
 </head>
 <body>
@@ -497,6 +505,8 @@
       <button type="button" id="btnLogin">Entrar</button>
       <p id="erro" role="alert" aria-live="polite"></p>
     </div>
+
+    <div class="frase-dia"></div>
   </div>
 
   <div class="footer-linkops">
@@ -652,6 +662,8 @@
     </div>
 
   </div>
+
+  <div class="frase-dia"></div>
 </div>
 
 <div id="telaSubAgendamentos">
@@ -944,6 +956,6 @@
   <span class="zoom-label" id="zoomLabel">100%</span>
 </div>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
