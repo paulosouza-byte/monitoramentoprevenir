@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<base target="_blank">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu+Mono:wght@400;700&display=swap" rel="stylesheet">
+<title>Prevenir - Monitoramento</title>
+<script src="tema-loader.js"></script>
+<style>
+  /* ---------- TEMAS ---------- */
+  :root {
+    --fonte: 'Ubuntu Mono', 'Consolas', 'Courier New', monospace;
+    --bg: #060D18;
+    --txt: #EAF2FA;
+    --txt2: #9FC1DE;
+    --acc: #71C3E9;
+    --acc2: #01A2D8;
+    --acc3: #184681;
+    --borda: rgba(113,195,233,0.25);
+    --borda-fraca: rgba(113,195,233,0.18);
+    --card: rgba(15,28,48,0.72);
+    --barra: rgba(10,20,36,0.55);
+    --barra2: rgba(15,28,48,0.6);
+    --input-bg: rgba(6,13,24,0.6);
+    --placeholder: #5F7A93;
+    --footer-bg: rgba(6,13,24,0.85);
+    --muted: #7C93AB;
+    --muted2: #5F7A93;
+    --dev: #6FE0A6;
+    --dev-hover: #A8F0C6;
+    --erro: #ff8a80;
+    --glow-op: 0.35;
+    --sombra-card: 0 0 40px rgba(1,162,216,0.15);
+    --badge-bg: rgba(1,162,216,0.15);
+    --badge-borda: rgba(113,195,233,0.4);
+    --badge-txt: #7FC4EE;
+    --sec-bg: rgba(113,195,233,0.12);
+    --sec-txt: #9FC1DE;
+    --loader-bg: #030914;
+    --loader-track: rgba(113,195,233,0.10);
+    --loader-g1: #1D4F9C;
+    --loader-g2: #2FE3FF;
+    --loader-glow: rgba(47,227,255,0.45);
+  }
+  :root[data-theme="light"] {
+    --bg: #EEF4FA;
+    --txt: #0B1B2E;
+    --txt2: #2F5378;
+    --acc: #0369A1;
+    --acc2: #0284C7;
+    --acc3: #184681;
+    --borda: rgba(24,70,129,0.22);
+    --borda-fraca: rgba(24,70,129,0.16);
+    --card: rgba(255,255,255,0.82);
+    --barra: rgba(255,255,255,0.7);
+    --barra2: rgba(255,255,255,0.75);
+    --input-bg: rgba(255,255,255,0.95);
+    --placeholder: #8AA0B6;
+    --footer-bg: rgba(238,244,250,0.92);
+    --muted: #4C6A88;
+    --muted2: #6B86A1;
+    --dev: #0B7A4B;
+    --dev-hover: #065F3B;
+    --erro: #C62828;
+    --glow-op: 0.18;
+    --sombra-card: 0 8px 32px rgba(24,70,129,0.12);
+    --badge-bg: rgba(2,132,199,0.10);
+    --badge-borda: rgba(3,105,161,0.35);
+    --badge-txt: #0369A1;
+    --sec-bg: rgba(24,70,129,0.08);
+    --sec-txt: #184681;
+    --loader-bg: #F4F8FC;
+    --loader-track: rgba(24,70,129,0.10);
+    --loader-g1: #184681;
+    --loader-g2: #01A2D8;
+    --loader-glow: rgba(1,162,216,0.35);
+  }
+
+  html { height: 100%; margin: 0; }
+  body {
+    min-height: 100vh; margin: 0; min-width: 380px;
+    font-family: var(--fonte);
+    color: var(--txt);
+    background: var(--bg);
+    overflow-x: hidden;
+    display: flex; flex-direction: column;
+    position: relative;
+    transition: background .25s, color .25s;
+  }
+
+  .glow {
+    position: fixed; border-radius: 50%; filter: blur(90px); opacity: var(--glow-op); pointer-events: none; z-index: 0;
+  }
+  .glow.g1 { width: 420px; height: 420px; background: #01A2D8; top: -160px; left: -140px; }
+  .glow.g2 { width: 380px; height: 380px; background: #184681; bottom: -160px; right: -120px; }
+  .glow.g3 { width: 260px; height: 260px; background: #71C3E9; top: 40%; right: -100px; opacity: calc(var(--glow-op) * 0.7); }
+
+  .header {
+    position: relative; z-index: 1; flex: 0 0 auto;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 18px 64px;
+    border-bottom: 1px solid var(--borda-fraca);
+    background: var(--barra); backdrop-filter: blur(6px);
+  }
+  .header .titulo { font-size: 15px; font-weight: 700; letter-spacing: 0.5px; color: var(--txt); text-align: center; }
+  .header .subtitulo { font-size: 11px; font-weight: 400; letter-spacing: 1.2px; color: var(--acc); }
+
+  /* ---------- Botao de tema ---------- */
+  .header .btn-tema {
+    position: absolute; top: 50%; right: 16px; transform: translateY(-50%);
+    margin: 0; width: 36px; height: 36px; padding: 0;
+    border-radius: 50%; border: 1px solid var(--borda);
+    background: var(--sec-bg); color: var(--acc); box-shadow: none;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .header .btn-tema:hover { border-color: var(--acc); color: var(--txt); }
+  .header .btn-tema:active { transform: translateY(-50%) scale(0.94); }
+  .btn-tema svg { width: 18px; height: 18px; display: block; }
+  .btn-tema .ic-sol { display: none; }
+  :root[data-theme="light"] .btn-tema .ic-sol { display: block; }
+  :root[data-theme="light"] .btn-tema .ic-lua { display: none; }
+
+  #telaLogin {
+    position: relative; z-index: 1; flex: 1 1 auto;
+    display: flex; flex-direction: column;
+    padding: 24px; padding-bottom: 90px; overflow-y: auto; box-sizing: border-box;
+  }
+  .login-content {
+    flex: 1 1 auto;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 26px;
+  }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 18px; border-radius: 999px;
+    background: var(--badge-bg); border: 1px solid var(--badge-borda);
+    color: var(--badge-txt); font-size: 12px; letter-spacing: 0.3px;
+  }
+  .status-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: var(--acc);
+    box-shadow: 0 0 8px var(--acc);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%   { opacity: 1;   transform: scale(1); }
+    50%  { opacity: 0.35; transform: scale(1.35); }
+    100% { opacity: 1;   transform: scale(1); }
+  }
+
+  .card {
+    width: 100%; max-width: 440px;
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: 22px;
+    padding: 40px 38px;
+    box-shadow: var(--sombra-card);
+    backdrop-filter: blur(10px);
+    box-sizing: border-box;
+  }
+  .card h2 { text-align: center; margin: 0 0 30px; font-size: 24px; font-weight: 700; color: var(--txt); letter-spacing: 0.5px; }
+
+  label { display: block; font-size: 13px; color: var(--txt2); margin-bottom: 7px; margin-top: 20px; letter-spacing: 0.2px; }
+  input {
+    width: 100%; box-sizing: border-box; padding: 14px 20px; font-size: 15px;
+    font-family: var(--fonte);
+    border: 1px solid var(--borda); border-radius: 24px;
+    background: var(--input-bg); color: var(--txt); outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder { color: var(--placeholder); }
+  input:focus { border-color: var(--acc); box-shadow: 0 0 0 3px rgba(113,195,233,0.18); }
+
+  button {
+    margin-top: 28px; width: 100%;
+    font-family: var(--fonte);
+    background: linear-gradient(135deg, #01A2D8, #184681);
+    color: #fff; border: none; border-radius: 24px;
+    padding: 15px; font-size: 15px; font-weight: 700; letter-spacing: 0.3px; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(1,162,216,0.35);
+  }
+  button:disabled { opacity: 0.6; cursor: default; }
+  button.secundario {
+    background: var(--sec-bg); color: var(--sec-txt);
+    border: 1px solid var(--borda); box-shadow: none;
+  }
+  #erro { color: var(--erro); font-size: 13px; margin-top: 14px; text-align: center; display: none; }
+
+  /* ---------- Campo de senha com olho ---------- */
+  .campo-senha { position: relative; width: 100%; }
+  .campo-senha input { padding-right: 48px; }
+  .campo-senha .olho {
+    position: absolute; top: 50%; right: 14px; transform: translateY(-50%);
+    margin: 0; width: 26px; height: 26px; padding: 0;
+    border: none; background: transparent; box-shadow: none; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--acc); cursor: pointer;
+    transition: color .15s, background .15s;
+  }
+  .campo-senha .olho:hover { color: var(--txt); background: rgba(113,195,233,0.15); }
+  .campo-senha .olho:active { transform: translateY(-50%) scale(0.92); }
+  .campo-senha .olho svg { width: 18px; height: 18px; display: block; }
+
+  .footer-linkops {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 2;
+    text-align: center; padding: 14px 20px 16px;
+    background: var(--footer-bg); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--borda-fraca);
+  }
+  .dev-link { text-decoration: none; cursor: pointer; }
+  .dev-link:hover .dev { color: var(--dev-hover); text-decoration: underline; }
+  .footer-linkops .dev { font-size: 11px; color: var(--dev); letter-spacing: 0.4px; margin: 0 0 8px; transition: color .15s; }
+  .footer-linkops .dev b { color: var(--dev); }
+  .footer-linkops .copy { font-size: 10px; color: var(--muted2); letter-spacing: 0.3px; margin: 0 0 8px; }
+  .footer-linkops .links { font-size: 10px; color: var(--muted); letter-spacing: 0.5px; }
+  .footer-linkops .links a { color: var(--muted); text-decoration: none; margin: 0 8px; transition: color .15s; }
+  .footer-linkops .links a:hover { color: var(--acc); }
+
+  #barraLogado {
+    position: relative; z-index: 1;
+    display: none; align-items: center; justify-content: space-between;
+    padding: 14px 24px; background: var(--barra2);
+    border-bottom: 1px solid var(--borda-fraca); font-size: 14px; backdrop-filter: blur(6px);
+    font-family: var(--fonte);
+  }
+  #barraLogado .nome { font-weight: 700; color: var(--acc); }
+  #barraLogado button { margin-top: 0; width: auto; padding: 8px 16px; font-size: 13px; }
+  #barraLogado .acoes { display: flex; gap: 8px; }
+
+  #telaMenu, #telaSubEquipamentos, #telaSubBloqueioRetiradas, #telaSubAgendamentos {
+    position: relative; z-index: 1; flex: 1 1 auto;
+    display: none; padding: 24px; overflow-y: auto; box-sizing: border-box;
+  }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px; max-width: 900px; margin: 0 auto;
+  }
+  .menu-card {
+    position: relative;
+    display: flex; align-items: center; gap: 16px;
+    background: var(--card); border: 1px solid var(--borda);
+    border-radius: 16px; padding: 16px 20px; text-align: left; cursor: pointer;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .menu-card:hover { transform: translateY(-3px); border-color: var(--acc); box-shadow: 0 8px 24px rgba(1,162,216,0.25); }
+  .menu-card.disabled { opacity: 0.5; cursor: default; }
+  .menu-card.disabled:hover { transform: none; border-color: var(--borda); box-shadow: none; }
+  .menu-titulo { font-weight: 700; color: var(--txt); }
+  .menu-desc { color: var(--txt2); font-size: 13px; }
+
+  .menu-icon {
+    flex-shrink: 0; width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 12px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .menu-icon::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.28), rgba(255,255,255,0));
+    pointer-events: none;
+  }
+  .menu-icon svg {
+    display: block; width: 22px; height: 22px;
+    position: relative; z-index: 1;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,0.25));
+  }
+
+  /* CORES DOS ICONES */
+  .ic-os           { background: linear-gradient(135deg, #FCD34D, #F59E0B); }
+  .ic-consultar    { background: linear-gradient(135deg, #38BDF8, #0369A1); }
+  .ic-bloqueio     { background: linear-gradient(135deg, #F87171, #B91C1C); }
+  .ic-envio        { background: linear-gradient(135deg, #34D399, #047857); }
+  .ic-pagamento    { background: linear-gradient(135deg, #FBBF24, #D97706); }
+  .ic-equip        { background: linear-gradient(135deg, #A78BFA, #6D28D9); }
+  .ic-tecnico      { background: linear-gradient(135deg, #F472B6, #BE185D); }
+  .ic-novas        { background: linear-gradient(135deg, #A3E635, #4D7C0F); }
+  .ic-voltar       { background: linear-gradient(135deg, #94A3B8, #334155); }
+  .ic-novaos       { background: linear-gradient(135deg, #4ADE80, #15803D); }
+  .ic-concluir     { background: linear-gradient(135deg, #34D399, #047857); }
+  .ic-reagendar    { background: linear-gradient(135deg, #FCD34D, #F59E0B); }
+  .ic-cancelar     { background: linear-gradient(135deg, #FB7185, #BE123C); }
+  .ic-bloqsinal    { background: linear-gradient(135deg, #FCA5A5, #991B1B); }
+  .ic-retirada     { background: linear-gradient(135deg, #FDBA74, #C2410C); }
+  .ic-deslig       { background: linear-gradient(135deg, #60A5FA, #1E40AF); }
+  .ic-cad-envio    { background: linear-gradient(135deg, #67E8F9, #0E7490); }
+  .ic-pendentes    { background: linear-gradient(135deg, #FDE047, #A16207); }
+  .ic-saldo        { background: linear-gradient(135deg, #6EE7B7, #047857); }
+  .ic-entrada      { background: linear-gradient(135deg, #5EEAD4, #0F766E); }
+  .ic-cad-equip    { background: linear-gradient(135deg, #C4B5FD, #5B21B6); }
+  .ic-relatorio    { background: linear-gradient(135deg, #818CF8, #4338CA); }
+  .ic-proximo      { background: linear-gradient(135deg, #2DD4BF, #0F766E); }
+  .ic-agendamentos { background: linear-gradient(135deg, #60A5FA, #1D4ED8); }
+
+  #frameContainer {
+    position: relative; z-index: 1; display: none; flex: 1 1 auto;
+    flex-direction: column; background: var(--bg); min-height: 0;
+  }
+  #frameNovaOS { flex: 1 1 auto; width: 100%; border: none; min-height: 0; }
+
+  /* ---------- TELA DE CARREGAMENTO ---------- */
+  #loader {
+    position: absolute; inset: 0; z-index: 5;
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+    background: radial-gradient(ellipse at 50% 40%, rgba(1,162,216,0.10), transparent 60%), var(--loader-bg);
+    opacity: 1; transition: opacity .4s ease;
+  }
+  #loader.on { display: flex; }
+  #loader.saindo { opacity: 0; pointer-events: none; }
+
+  .loader-anel { position: relative; width: 180px; height: 180px; }
+  .loader-anel svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); overflow: visible; }
+  .loader-track { fill: none; stroke: var(--loader-track); stroke-width: 16; }
+  @property --p { syntax: '<integer>'; inherits: false; initial-value: 0; }
+  .loader-arco {
+    fill: none; stroke: url(#gradLoader); stroke-width: 16; stroke-linecap: round;
+    stroke-dasharray: 552.92; stroke-dashoffset: 552.92;
+    filter: drop-shadow(0 0 10px var(--loader-glow));
+  }
+  .loader-pct {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 38px; font-weight: 400; letter-spacing: 1px; color: var(--txt);
+    counter-reset: n var(--p);
+  }
+  .loader-pct::before { content: counter(n) "%"; }
+
+  #loader.on .loader-arco { animation: loaderEnche 4s cubic-bezier(.15,.65,.25,1) forwards; }
+  #loader.on .loader-pct  { animation: loaderConta 4s cubic-bezier(.15,.65,.25,1) forwards; }
+  #loader.on .loader-anel { animation: loaderBrilho 1.8s ease-in-out infinite; }
+  @keyframes loaderEnche  { from { stroke-dashoffset: 552.92; } to { stroke-dashoffset: 44; } }
+  @keyframes loaderConta  { from { --p: 0; } to { --p: 92; } }
+  @keyframes loaderBrilho { 0%,100% { filter: drop-shadow(0 0 4px var(--loader-glow)); } 50% { filter: drop-shadow(0 0 14px var(--loader-glow)); } }
+
+  #loader.concluido .loader-arco { animation: none; stroke-dashoffset: 0; }
+  #loader.concluido .loader-pct  { animation: none; --p: 100; }
+
+  .loader-marca { text-align: center; display: flex; flex-direction: column; gap: 4px; }
+  .loader-marca .mon { font-size: 18px; font-weight: 700; letter-spacing: 4px; color: var(--txt); }
+  .loader-marca .prev { font-size: 14px; letter-spacing: 3px; color: var(--acc); text-transform: uppercase; }
+  .loader-txt { font-size: 13px; letter-spacing: 1.5px; color: var(--txt2); animation: pulse 1.8s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .loader-txt, .status-dot { animation: none; }
+  }
+
+  #zoomWidget {
+    position: fixed; right: 16px; bottom: 16px; z-index: 50;
+    display: none; align-items: center; gap: 8px;
+    background: var(--footer-bg);
+    border: 1px solid var(--borda);
+    border-radius: 999px;
+    padding: 6px 10px 6px 6px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    backdrop-filter: blur(8px);
+    font-family: var(--fonte);
+    user-select: none;
+  }
+  #zoomWidget.on { display: flex; }
+  #zoomWidget .zoom-btn {
+    margin-top: 0; width: 26px; height: 26px; padding: 0;
+    font-size: 16px; line-height: 1; font-weight: 700;
+    border-radius: 50%; border: 1px solid var(--borda);
+    background: var(--sec-bg); color: var(--sec-txt);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s, color .15s;
+  }
+  #zoomWidget .zoom-btn:hover { background: rgba(113,195,233,0.25); color: var(--txt); }
+  #zoomWidget .zoom-btn:active { transform: scale(0.94); }
+
+  #zoomWidget input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 90px; height: 4px; padding: 0; margin: 0;
+    background: rgba(113,195,233,0.25);
+    border-radius: 999px; outline: none;
+    box-shadow: none; border: none;
+  }
+  #zoomWidget input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--acc); cursor: pointer;
+    box-shadow: 0 0 6px rgba(113,195,233,0.7);
+  }
+  #zoomWidget input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%; border: none;
+    background: var(--acc); cursor: pointer;
+  }
+  #zoomWidget .zoom-label {
+    font-size: 11px; font-weight: 700; color: var(--acc);
+    min-width: 34px; text-align: center; letter-spacing: 0.3px;
+  }
+  @media (max-width: 420px) {
+    #zoomWidget input[type=range] { width: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow g1"></div>
+<div class="glow g2"></div>
+<div class="glow g3"></div>
+
+<div class="header">
+  <span class="titulo">PREVENIR PROTE&Ccedil;&Atilde;O VEICULAR</span>
+  <span class="subtitulo">MONITORAMENTO</span>
+  <button type="button" id="btnTema" class="btn-tema" aria-label="Ativar modo claro" title="Ativar modo claro">
+    <svg class="ic-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+    </svg>
+    <svg class="ic-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2"/><path d="M12 20v2"/>
+      <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+      <path d="M2 12h2"/><path d="M20 12h2"/>
+      <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+    </svg>
+  </button>
+</div>
+
+<div id="telaLogin">
+  <div class="login-content">
+    <div class="status-badge">
+      <span class="status-dot"></span>
+      <span>System.status: Operacional &amp; Integrado</span>
+    </div>
+
+    <div class="card">
+      <h2>Login</h2>
+      <label for="usuario">Usu&aacute;rio</label>
+      <input type="text" id="usuario" autocomplete="username" placeholder="Digite seu usu&aacute;rio">
+      <label for="senha">Senha</label>
+      <div class="campo-senha">
+        <input type="password" id="senha" autocomplete="current-password" placeholder="Digite sua senha">
+        <button type="button" id="btnMostrarSenha" class="olho" aria-label="Mostrar senha" title="Mostrar senha">
+          <svg id="iconeOlhoFechado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+            <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+            <line x1="2" x2="22" y1="2" y2="22"/>
+          </svg>
+          <svg id="iconeOlhoAberto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+      <button type="button" id="btnLogin">Entrar</button>
+      <p id="erro" role="alert" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="footer-linkops">
+    <a href="https://linkops.dev.br/" target="_blank" rel="noopener" class="dev-link">
+      <p class="dev">Desenvolvido por <b>LinkOps</b></p>
+    </a>
+    <p class="copy">&copy; 2026 LINKOPS // ENGENHARIA DE PROCESSOS.</p>
+    <p class="links">
+      <a href="https://www.linkedin.com/company/linkops" target="_blank" rel="noopener">LINKEDIN</a>
+      <a href="https://github.com/linkops" target="_blank" rel="noopener">GITHUB</a>
+      <a href="https://www.instagram.com/linkops.dev" target="_blank" rel="noopener">INSTAGRAM</a>
+    </p>
+  </div>
+</div>
+
+<div id="barraLogado">
+  <span>Logado como <span class="nome" id="nomeLogado"></span></span>
+  <div class="acoes">
+    <button type="button" id="btnMenu" class="secundario">Menu</button>
+    <button type="button" id="btnSair" class="secundario">Sair</button>
+  </div>
+</div>
+
+<div id="telaMenu">
+  <div class="menu-grid">
+
+    <div class="menu-card" data-modulo="consultar" role="button" tabindex="0" aria-label="Abrir Consultar">
+      <div class="menu-icon ic-consultar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Consultar</div>
+        <div class="menu-desc">Buscar servi&ccedil;os, t&eacute;cnicos e clientes</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="agendamentos" role="button" tabindex="0" aria-label="Abrir Agendamentos">
+      <div class="menu-icon ic-agendamentos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+          <path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/>
+          <path d="M8 18h.01"/><path d="M12 18h.01"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Agendamentos</div>
+        <div class="menu-desc">Novas instala&ccedil;&otilde;es, ordens de servi&ccedil;o e envio de links</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="relatorio_agendamentos" role="button" tabindex="0" aria-label="Abrir Relat&oacute;rios e Acompanhamentos">
+      <div class="menu-icon ic-relatorio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <line x1="3" y1="9" x2="21" y2="9"/>
+          <line x1="9" y1="21" x2="9" y2="9"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Relat&oacute;rios e Acompanhamentos</div>
+        <div class="menu-desc">Painel completo com todos os indicadores do sistema</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="ordem_pagamento" role="button" tabindex="0" aria-label="Abrir Ordem de Pagamento">
+      <div class="menu-icon ic-pagamento">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="14" rx="2"/>
+          <path d="M2 10h20"/>
+          <circle cx="16" cy="15" r="1.4" fill="#fff" stroke="none"/>
+          <path d="M6 15h5"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Ordem de Pagamento</div>
+        <div class="menu-desc">Valores a pagar por t&eacute;cnico, gerados automaticamente ao concluir OS</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="bloqueio_retiradas" role="button" tabindex="0" aria-label="Abrir Bloqueio e Retiradas">
+      <div class="menu-icon ic-bloqueio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Bloqueio / Retiradas</div>
+        <div class="menu-desc">Bloqueio de sinal (10&ndash;29 dias) e retirada (30&ndash;90 dias), com registro</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="equipamentos" role="button" tabindex="0" aria-label="Abrir Equipamentos">
+      <div class="menu-icon ic-equip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m7.5 4.27 9 5.15"/>
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+          <path d="m3.3 7 8.7 5 8.7-5"/>
+          <path d="M12 22V12"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Equipamentos</div>
+        <div class="menu-desc">Estoque, envios e rastreio</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="cadastrar_tecnico" role="button" tabindex="0" aria-label="Abrir Cadastrar T&eacute;cnico">
+      <div class="menu-icon ic-tecnico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <line x1="19" x2="19" y1="8" y2="14"/>
+          <line x1="22" x2="16" y1="11" y2="11"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Cadastrar T&eacute;cnico</div>
+        <div class="menu-desc">Incluir um novo t&eacute;cnico na base, com endere&ccedil;o e valores</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="tecnico_proximo" role="button" tabindex="0" aria-label="Abrir T&eacute;cnico mais pr&oacute;ximo">
+      <div class="menu-icon ic-proximo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">T&eacute;cnico mais pr&oacute;ximo</div>
+        <div class="menu-desc">Informar endere&ccedil;o e raio (km) e ver o t&eacute;cnico mais perto</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="telaSubAgendamentos">
+  <div class="menu-grid">
+
+    <div class="menu-card" data-voltar="1" role="button" tabindex="0" aria-label="Voltar ao menu principal">
+      <div class="menu-icon ic-voltar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 19-7-7 7-7"/>
+          <path d="M19 12H5"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Voltar</div>
+        <div class="menu-desc">Voltar pro menu principal</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="novas_instalacoes" role="button" tabindex="0" aria-label="Abrir Novas Instala&ccedil;&otilde;es">
+      <div class="menu-icon ic-novas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+          <path d="M5 3v4"/><path d="M19 17v4"/>
+          <path d="M3 5h4"/><path d="M17 19h4"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Novas Instala&ccedil;&otilde;es</div>
+        <div class="menu-desc">Gerenciar e importar novas instala&ccedil;&otilde;es (PV / Truck)</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="novaos" role="button" tabindex="0" aria-label="Abrir Nova OS">
+      <div class="menu-icon ic-novaos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M8 12h8"/><path d="M12 8v8"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Nova OS</div>
+        <div class="menu-desc">Criar uma nova Ordem de Servi&ccedil;o</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="concluir" role="button" tabindex="0" aria-label="Abrir Concluir Servi&ccedil;o">
+      <div class="menu-icon ic-concluir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Concluir Servi&ccedil;o</div>
+        <div class="menu-desc">Dar baixa em um servi&ccedil;o j&aacute; finalizado</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="reagendar" role="button" tabindex="0" aria-label="Abrir Reagendar OS">
+      <div class="menu-icon ic-reagendar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+          <path d="M16 16h-4"/>
+          <path d="M16 16v-4"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Reagendar OS</div>
+        <div class="menu-desc">Alterar data/hor&aacute;rio de uma OS</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="cancelar" role="button" tabindex="0" aria-label="Abrir Cancelar Servi&ccedil;o">
+      <div class="menu-icon ic-cancelar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="m15 9-6 6"/><path d="m9 9 6 6"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Cancelar Servi&ccedil;o</div>
+        <div class="menu-desc">Cancelar uma OS em aberto</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="envio_links" role="button" tabindex="0" aria-label="Abrir Envio de Links">
+      <div class="menu-icon ic-envio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m22 2-7 20-4-9-9-4Z"/>
+          <path d="M22 2 11 13"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Envio de Links</div>
+        <div class="menu-desc">Enviar o acesso do app de rastreamento pras OS conclu&iacute;das</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="telaSubBloqueioRetiradas">
+  <div class="menu-grid">
+
+    <div class="menu-card" data-voltar="1" role="button" tabindex="0" aria-label="Voltar ao menu principal">
+      <div class="menu-icon ic-voltar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 19-7-7 7-7"/>
+          <path d="M19 12H5"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Voltar</div>
+        <div class="menu-desc">Voltar pro menu principal</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="bloqueio_sinal" role="button" tabindex="0" aria-label="Abrir Bloqueio de Sinal">
+      <div class="menu-icon ic-bloqsinal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>
+          <path d="M12 8v4"/><path d="M12 16h.01"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Bloqueio de Sinal</div>
+        <div class="menu-desc">Inadimplentes de 10 a 29 dias &mdash; bloquear e registrar</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="retiradas" role="button" tabindex="0" aria-label="Abrir Retirada">
+      <div class="menu-icon ic-retirada">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 16h6"/>
+          <path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/>
+          <path d="m7.5 4.27 9 5.15"/>
+          <polyline points="3.29 7 12 12 20.71 7"/>
+          <line x1="12" x2="12" y1="22" y2="12"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Retirada</div>
+        <div class="menu-desc">Inadimplentes de 30 a 90 dias (+ desligados) &mdash; agendar retirada e registrar</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="relatorio_sisgetrak" role="button" tabindex="0" aria-label="Abrir Desligamentos">
+      <div class="menu-icon ic-deslig">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+          <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+          <circle cx="12" cy="12" r="2"/>
+          <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+          <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Desligamentos</div>
+        <div class="menu-desc">Relat&oacute;rio de equipamentos e chips (Getrak)</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="telaSubEquipamentos">
+  <div class="menu-grid">
+
+    <div class="menu-card" data-voltar="1" role="button" tabindex="0" aria-label="Voltar ao menu principal">
+      <div class="menu-icon ic-voltar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 19-7-7 7-7"/>
+          <path d="M19 12H5"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Voltar</div>
+        <div class="menu-desc">Voltar pro menu principal</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="estoque_envio" role="button" tabindex="0" aria-label="Abrir Cadastrar Envio">
+      <div class="menu-icon ic-cad-envio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+          <path d="M15 18H9"/>
+          <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+          <circle cx="17" cy="18" r="2"/>
+          <circle cx="7" cy="18" r="2"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Cadastrar Envio</div>
+        <div class="menu-desc">Registrar remessa de equipamento pra um t&eacute;cnico</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="estoque_pendentes" role="button" tabindex="0" aria-label="Abrir Envios Pendentes">
+      <div class="menu-icon ic-pendentes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Envios Pendentes</div>
+        <div class="menu-desc">Remessas que ainda n&atilde;o chegaram ao t&eacute;cnico</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="estoque_saldo" role="button" tabindex="0" aria-label="Abrir Estoque por T&eacute;cnico">
+      <div class="menu-icon ic-saldo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v18h18"/>
+          <path d="M18 17V9"/>
+          <path d="M13 17V5"/>
+          <path d="M8 17v-3"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Estoque por T&eacute;cnico</div>
+        <div class="menu-desc">Ver saldo atual de equipamentos de cada t&eacute;cnico</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="estoque_entrada_manual" role="button" tabindex="0" aria-label="Abrir Entrada Manual de Estoque">
+      <div class="menu-icon ic-entrada">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" x2="12" y1="15" y2="3"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Entrada Manual de Estoque</div>
+        <div class="menu-desc">Retirada direto na base, sem passar pelos Correios</div>
+      </div>
+    </div>
+
+    <div class="menu-card" data-modulo="cadastrar_equipamento" role="button" tabindex="0" aria-label="Abrir Cadastrar Equipamento">
+      <div class="menu-icon ic-cad-equip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
+          <circle cx="7.5" cy="7.5" r="1" fill="#fff" stroke="none"/>
+        </svg>
+      </div>
+      <div class="menu-info">
+        <div class="menu-titulo">Cadastrar Equipamento</div>
+        <div class="menu-desc">Bipar recebimento de equipamento + chip (n&ordm; de s&eacute;rie, ICCID, MSISDN)</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="frameContainer">
+  <iframe id="frameNovaOS" title="M&oacute;dulo do sistema" loading="lazy"></iframe>
+  <div id="loader" role="status" aria-live="polite">
+    <div class="loader-anel">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="gradLoader" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="var(--loader-g1)"/>
+            <stop offset="100%" stop-color="var(--loader-g2)"/>
+          </linearGradient>
+        </defs>
+        <circle class="loader-track" cx="100" cy="100" r="88"/>
+        <circle class="loader-arco" id="loaderArco" cx="100" cy="100" r="88"/>
+      </svg>
+      <div class="loader-pct" id="loaderPct"></div>
+    </div>
+    <div class="loader-marca">
+      <div class="mon">MONITORAMENTO</div>
+      <div class="prev">Prevenir</div>
+    </div>
+    <div class="loader-txt" id="loaderTxt">Carregando...</div>
+  </div>
+</div>
+
+<div id="zoomWidget" aria-label="Controle de zoom">
+  <button type="button" class="zoom-btn" id="zoomMenos" title="Diminuir letras" aria-label="Diminuir zoom">&minus;</button>
+  <input type="range" id="zoomSlider" min="80" max="160" step="5" value="100" title="Ajustar zoom" aria-label="Zoom">
+  <button type="button" class="zoom-btn" id="zoomMais" title="Aumentar letras" aria-label="Aumentar zoom">+</button>
+  <span class="zoom-label" id="zoomLabel">100%</span>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
