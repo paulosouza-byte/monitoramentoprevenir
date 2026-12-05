@@ -328,15 +328,11 @@
   }
   .loader-pct::before { content: counter(n) "%"; }
 
-  #loader.on .loader-arco { animation: loaderEnche 4s cubic-bezier(.15,.65,.25,1) forwards; }
-  #loader.on .loader-pct  { animation: loaderConta 4s cubic-bezier(.15,.65,.25,1) forwards; }
   #loader.on .loader-anel { animation: loaderBrilho 1.8s ease-in-out infinite; }
   @keyframes loaderEnche  { from { stroke-dashoffset: 552.92; } to { stroke-dashoffset: 44; } }
   @keyframes loaderConta  { from { --p: 0; } to { --p: 92; } }
   @keyframes loaderBrilho { 0%,100% { filter: drop-shadow(0 0 4px var(--loader-glow)); } 50% { filter: drop-shadow(0 0 14px var(--loader-glow)); } }
 
-  #loader.concluido .loader-arco { animation: none; stroke-dashoffset: 0; }
-  #loader.concluido .loader-pct  { animation: none; --p: 100; }
 
   .loader-marca { text-align: center; display: flex; flex-direction: column; gap: 4px; }
   .loader-marca .mon { font-size: 18px; font-weight: 700; letter-spacing: 4px; color: var(--txt); }
@@ -662,8 +658,6 @@
     </div>
 
   </div>
-
-  <div class="frase-dia"></div>
 </div>
 
 <div id="telaSubAgendamentos">
@@ -956,6 +950,6 @@
   <span class="zoom-label" id="zoomLabel">100%</span>
 </div>
 
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
