@@ -9,7 +9,12 @@ const CONFIG = {
   TIMEOUT_MODULO_MS: 30000
 };
 
-const MODULOS_NOVA_ABA = ['ordem_pagamento'];
+// CORREÇÃO 1: módulos que abrem em uma aba nova (fora do iframe).
+// Se algum módulo não carregar os dados no site, acrescente o nome dele aqui.
+const MODULOS_NOVA_ABA = ['ordem_pagamento', 'novas_instalacoes'];
+
+// CORREÇÃO 2: chave geral para teste. Com true, TODOS os módulos abrem em aba nova.
+const ABRIR_TUDO_EM_NOVA_ABA = false;
 
 // ---------- REFERÊNCIAS DOM ----------
 const telaLogin = document.getElementById('telaLogin');
@@ -55,23 +60,14 @@ function _senhaAplicarEstado(mostrar) {
   const btn = document.getElementById('btnMostrarSenha');
   const campoSenha = document.getElementById('senha');
   if (!btn || !campoSenha) return;
-
   btn.addEventListener('click', function () {
-    const estaMostrando = campoSenha.type === 'text';
-    _senhaAplicarEstado(!estaMostrando);
+    _senhaAplicarEstado(campoSenha.type !== 'text');
     campoSenha.focus();
   });
 })();
 
 // ---------- ZOOM ----------
-const ZOOM = {
-  MIN: 80,
-  MAX: 160,
-  STEP: 5,
-  DEFAULT: 100,
-  STORAGE_KEY: 'zoomSidepanel',
-  atual: 100
-};
+const ZOOM = { MIN: 80, MAX: 160, STEP: 5, DEFAULT: 100, STORAGE_KEY: 'zoomSidepanel', atual: 100 };
 
 function _zoomAplicar(valor) {
   const v = Math.max(ZOOM.MIN, Math.min(ZOOM.MAX, valor));
@@ -87,11 +83,8 @@ function _zoomAplicar(valor) {
   if (sld && Number(sld.value) !== v) sld.value = v;
 }
 
-// Mudança: Usando localStorage em vez de chrome.storage
 function _zoomSalvar(valor) {
-  try {
-    localStorage.setItem(ZOOM.STORAGE_KEY, valor);
-  } catch (e) { /* noop */ }
+  try { localStorage.setItem(ZOOM.STORAGE_KEY, valor); } catch (e) { /* noop */ }
 }
 
 function _zoomSet(valor, persistir) {
@@ -112,40 +105,25 @@ function _zoomInit() {
     _zoomAplicar(ZOOM.DEFAULT);
   }
 
-  slider.addEventListener('input', function () {
-    _zoomSet(Number(this.value), true);
-  });
-
-  if (btnMenos) {
-    btnMenos.addEventListener('click', function () {
-      _zoomSet(ZOOM.atual - ZOOM.STEP, true);
-    });
-  }
-  if (btnMais) {
-    btnMais.addEventListener('click', function () {
-      _zoomSet(ZOOM.atual + ZOOM.STEP, true);
-    });
-  }
+  slider.addEventListener('input', function () { _zoomSet(Number(this.value), true); });
+  if (btnMenos) btnMenos.addEventListener('click', function () { _zoomSet(ZOOM.atual - ZOOM.STEP, true); });
+  if (btnMais) btnMais.addEventListener('click', function () { _zoomSet(ZOOM.atual + ZOOM.STEP, true); });
 
   document.addEventListener('keydown', function (ev) {
     if (!(ev.ctrlKey || ev.metaKey)) return;
     if (ev.key === '+' || ev.key === '=') {
-      ev.preventDefault();
-      _zoomSet(ZOOM.atual + ZOOM.STEP, true);
+      ev.preventDefault(); _zoomSet(ZOOM.atual + ZOOM.STEP, true);
     } else if (ev.key === '-') {
-      ev.preventDefault();
-      _zoomSet(ZOOM.atual - ZOOM.STEP, true);
+      ev.preventDefault(); _zoomSet(ZOOM.atual - ZOOM.STEP, true);
     } else if (ev.key === '0') {
-      ev.preventDefault();
-      _zoomSet(ZOOM.DEFAULT, true);
+      ev.preventDefault(); _zoomSet(ZOOM.DEFAULT, true);
     }
   });
 }
 
 function _zoomMostrar(mostrar) {
   const w = document.getElementById('zoomWidget');
-  if (!w) return;
-  w.classList.toggle('on', !!mostrar);
+  if (w) w.classList.toggle('on', !!mostrar);
 }
 
 // ---------- GRUPOS DE MÓDULOS ----------
@@ -159,11 +137,9 @@ const GRUPOS_DE_MODULOS = {
 // ============================================================
 // PERMISSÕES
 // ============================================================
-
 function temPermissao(modulo) {
   if (!modulo) return true;
   if (permissoesAtuais.indexOf('TODOS') !== -1) return true;
-
   const filhos = GRUPOS_DE_MODULOS[modulo];
   if (filhos) {
     return filhos.some(function (f) { return permissoesAtuais.indexOf(f) !== -1; });
@@ -174,8 +150,7 @@ function temPermissao(modulo) {
 function aplicarPermissoes() {
   document.querySelectorAll('.menu-card').forEach(function (card) {
     if (card.hasAttribute('data-voltar')) return;
-    const modulo = card.getAttribute('data-modulo');
-    card.style.display = temPermissao(modulo) ? '' : 'none';
+    card.style.display = temPermissao(card.getAttribute('data-modulo')) ? '' : 'none';
   });
 
   const GRUPOS = {
@@ -187,15 +162,10 @@ function aplicarPermissoes() {
   Object.keys(GRUPOS).forEach(function (telaId) {
     const tela = document.getElementById(telaId);
     if (!tela) return;
-    const filhos = GRUPOS[telaId];
-    const temAlgum = filhos.some(function (f) { return temPermissao(f); });
+    const temAlgum = GRUPOS[telaId].some(function (f) { return temPermissao(f); });
     tela.setAttribute('data-vazia', temAlgum ? 'false' : 'true');
   });
 }
-
-// ============================================================
-// NAVEGAÇÃO
-// ============================================================
 
 // ============================================================
 // TELA DE CARREGAMENTO (círculo de progresso até 100%)
@@ -285,9 +255,7 @@ function _layoutEfetivo() {
   return LAYOUT.preferido;
 }
 
-function _isSplit() {
-  return _layoutEfetivo() === 'split';
-}
+function _isSplit() { return _layoutEfetivo() === 'split'; }
 
 function _marcarAtivo() {
   document.querySelectorAll('.menu-card').forEach(function (card) {
@@ -331,9 +299,7 @@ function _aplicarClasseLayout() {
   });
 }
 
-function _layoutLogado() {
-  return barraLogado.style.display === 'flex';
-}
+function _layoutLogado() { return barraLogado.style.display === 'flex'; }
 
 function _renderizarTela() {
   _esconderTelasMenu();
@@ -369,9 +335,7 @@ function _layoutInit() {
   _aplicarClasseLayout();
 
   document.querySelectorAll('.layout-btn').forEach(function (b) {
-    b.addEventListener('click', function () {
-      definirLayout(b.getAttribute('data-layout'), true);
-    });
+    b.addEventListener('click', function () { definirLayout(b.getAttribute('data-layout'), true); });
   });
 
   window.addEventListener('resize', function () {
@@ -415,19 +379,15 @@ function mostrarLogin() {
   document.body.classList.remove('logado');
   _esconderTodasAsTelas();
   _zoomMostrar(false);
-
   _senhaAplicarEstado(false);
 
   const campoUsuario = document.getElementById('usuario');
-  if (campoUsuario) {
-    setTimeout(function () { campoUsuario.focus(); }, 100);
-  }
+  if (campoUsuario) setTimeout(function () { campoUsuario.focus(); }, 100);
 }
 
 // ============================================================
 // ABERTURA DE MÓDULOS
 // ============================================================
-
 function _urlModulo(modulo, extras) {
   let url = CONFIG.URL_WEB_APP +
     '?modulo=' + encodeURIComponent(modulo) +
@@ -450,7 +410,7 @@ function abrirModuloEmNovaAba(modulo) {
 }
 
 function abrirModuloOuNovaAba(modulo) {
-  if (MODULOS_NOVA_ABA.indexOf(modulo) !== -1) {
+  if (ABRIR_TUDO_EM_NOVA_ABA || MODULOS_NOVA_ABA.indexOf(modulo) !== -1) {
     abrirModuloEmNovaAba(modulo);
   } else {
     abrirModulo(modulo);
@@ -460,48 +420,32 @@ function abrirModuloOuNovaAba(modulo) {
 // ============================================================
 // EVENT LISTENERS — MENUS
 // ============================================================
-
 document.querySelectorAll('#telaMenu .menu-card').forEach(function (card) {
   card.addEventListener('click', function () {
     if (card.classList.contains('disabled')) return;
     const modulo = card.getAttribute('data-modulo');
-    
+
     if (modulo === 'agendamentos') { mostrarSubAgendamentos(); return; }
     if (modulo === 'equipamentos') { mostrarSubEquipamentos(); return; }
     if (modulo === 'bloqueio_retiradas') { mostrarSubBloqueioRetiradas(); return; }
-    
+
     abrirModuloOuNovaAba(modulo);
   });
 });
 
-document.querySelectorAll('#telaSubAgendamentos .menu-card').forEach(function (card) {
-  card.addEventListener('click', function () {
-    if (card.classList.contains('disabled')) return;
-    if (card.hasAttribute('data-voltar')) { mostrarMenu(); return; }
-    abrirModuloOuNovaAba(card.getAttribute('data-modulo'));
-  });
-});
-
-document.querySelectorAll('#telaSubEquipamentos .menu-card').forEach(function (card) {
-  card.addEventListener('click', function () {
-    if (card.classList.contains('disabled')) return;
-    if (card.hasAttribute('data-voltar')) { mostrarMenu(); return; }
-    abrirModuloOuNovaAba(card.getAttribute('data-modulo'));
-  });
-});
-
-document.querySelectorAll('#telaSubBloqueioRetiradas .menu-card').forEach(function (card) {
-  card.addEventListener('click', function () {
-    if (card.classList.contains('disabled')) return;
-    if (card.hasAttribute('data-voltar')) { mostrarMenu(); return; }
-    abrirModuloOuNovaAba(card.getAttribute('data-modulo'));
+['#telaSubAgendamentos', '#telaSubEquipamentos', '#telaSubBloqueioRetiradas'].forEach(function (sel) {
+  document.querySelectorAll(sel + ' .menu-card').forEach(function (card) {
+    card.addEventListener('click', function () {
+      if (card.classList.contains('disabled')) return;
+      if (card.hasAttribute('data-voltar')) { mostrarMenu(); return; }
+      abrirModuloOuNovaAba(card.getAttribute('data-modulo'));
+    });
   });
 });
 
 document.getElementById('btnMenu').addEventListener('click', mostrarMenu);
 
 // ---------- ABRIR MÓDULO A PARTIR DE DENTRO DE OUTRO MÓDULO ----------
-// Ex.: botão "Criar Nova OS" da tela Novas Instalações abre a Nova OS aqui mesmo.
 const MODULOS_VIA_MENSAGEM = ['novaos'];
 
 window.addEventListener('message', function (ev) {
@@ -528,7 +472,6 @@ frameNovaOS.addEventListener('load', function () {
 
 // ============================================================
 // FRASE DO DIA (uma por dia, pelo dia do ano)
-// Para trocar o conteúdo, edite a lista abaixo: [texto, referência]
 // ============================================================
 const FRASES_DO_DIA = [
   ['O Senhor é o meu pastor; nada me faltará.', 'Salmos 23:1'],
@@ -570,8 +513,7 @@ function _diaDoAno(d) {
 }
 
 function _fraseDoDiaInit() {
-  const hoje = new Date();
-  const item = FRASES_DO_DIA[_diaDoAno(hoje) % FRASES_DO_DIA.length];
+  const item = FRASES_DO_DIA[_diaDoAno(new Date()) % FRASES_DO_DIA.length];
   document.querySelectorAll('.frase-dia').forEach(function (el) {
     el.textContent = '';
     const t = document.createElement('div');
@@ -589,9 +531,8 @@ function _fraseDoDiaInit() {
 }
 
 // ============================================================
-// ESTADO INICIAL (Adaptado para localStorage)
+// ESTADO INICIAL
 // ============================================================
-
 _zoomInit();
 _layoutInit();
 _fraseDoDiaInit();
@@ -599,7 +540,7 @@ _fraseDoDiaInit();
 try {
   const userLogado = localStorage.getItem('usuarioLogado');
   const permLogado = localStorage.getItem('permissoesLogado');
-  
+
   if (userLogado && permLogado) {
     mostrarLogado(userLogado, JSON.parse(permLogado));
   } else {
@@ -615,7 +556,6 @@ try {
 // ============================================================
 // LOGIN
 // ============================================================
-
 function _fetchComTimeout(url, options, timeoutMs) {
   return new Promise(function (resolve, reject) {
     const timer = setTimeout(function () {
@@ -655,9 +595,7 @@ function _executarLogin() {
 
   _fetchComTimeout(url, { method: 'GET' }, CONFIG.TIMEOUT_LOGIN_MS)
     .then(function (resp) {
-      if (!resp.ok) {
-        throw new Error('Servidor retornou HTTP ' + resp.status);
-      }
+      if (!resp.ok) throw new Error('Servidor retornou HTTP ' + resp.status);
       return resp.text();
     })
     .then(function (texto) {
@@ -666,32 +604,26 @@ function _executarLogin() {
 
       try {
         const resultado = JSON.parse(texto);
-
-        if (!resultado || typeof resultado !== 'object') {
-          throw new Error('Resposta inválida.');
-        }
+        if (!resultado || typeof resultado !== 'object') throw new Error('Resposta inválida.');
 
         if (resultado.ok) {
           const permissoes = resultado.permissoes && resultado.permissoes.length
             ? resultado.permissoes : ['TODOS'];
-
-          // Mudança: Usando localStorage
           localStorage.setItem('usuarioLogado', resultado.nome);
           localStorage.setItem('permissoesLogado', JSON.stringify(permissoes));
-          
           mostrarLogado(resultado.nome, permissoes);
         } else {
           erroEl.textContent = resultado.erro || 'Usuário ou senha inválidos.';
           erroEl.style.display = 'block';
         }
       } catch (e) {
-        console.error("O servidor devolveu HTML em vez de JSON:", texto);
+        console.error('O servidor devolveu HTML em vez de JSON:', texto);
 
-        let erroMsg = "O Apps Script encontrou um erro interno ou bloqueou a requisição.";
+        let erroMsg = 'O Apps Script encontrou um erro interno ou bloqueou a requisição.';
         if (texto.includes('Aba de usuários não encontrada')) {
-           erroMsg = "Aba USUARIOS não encontrada na planilha.";
+          erroMsg = 'Aba USUARIOS não encontrada na planilha.';
         } else if (texto.includes('Acesso negado') || texto.includes('login')) {
-           erroMsg = "Erro de autenticação. Verifique a implantação.";
+          erroMsg = 'Erro de autenticação. Verifique a implantação.';
         }
 
         erroEl.innerHTML = 'Erro no servidor.<br>' + erroMsg + '<br><small>Verifique as implantações do Apps Script e as permissões.</small>';
@@ -719,13 +651,12 @@ document.getElementById('btnLogin').addEventListener('click', _executarLogin);
 });
 
 // ============================================================
-// LOGOUT (Adaptado para localStorage)
+// LOGOUT
 // ============================================================
-
 document.getElementById('btnSair').addEventListener('click', function () {
   localStorage.removeItem('usuarioLogado');
   localStorage.removeItem('permissoesLogado');
-  
+
   usuarioAtual = '';
   permissoesAtuais = ['TODOS'];
   document.getElementById('usuario').value = '';
