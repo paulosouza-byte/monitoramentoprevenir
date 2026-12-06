@@ -11,7 +11,7 @@ const CONFIG = {
 
 // CORREÇÃO 1: módulos que abrem em uma aba nova (fora do iframe).
 // Se algum módulo não carregar os dados no site, acrescente o nome dele aqui.
-const MODULOS_NOVA_ABA = ['ordem_pagamento', 'novas_instalacoes'];
+const MODULOS_NOVA_ABA = ['ordem_pagamento'];
 
 // CORREÇÃO 2: chave geral para teste. Com true, TODOS os módulos abrem em aba nova.
 const ABRIR_TUDO_EM_NOVA_ABA = false;
@@ -666,3 +666,4 @@ document.getElementById('btnSair').addEventListener('click', function () {
 });
 
 console.log('[Prevenir] app.js carregado (versão web).');
+document.title = 'Prevenir - Monitoramento (v5)';
