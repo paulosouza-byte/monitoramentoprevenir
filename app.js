@@ -4,7 +4,7 @@
 
 // ---------- CONFIGURAÇÃO ----------
 const CONFIG = {
-  URL_WEB_APP: 'https://script.google.com/macros/s/AKfycbyKZRCRIfFu-kRAp8-ALff4jwWIt1R5aaSSBS1pNXaCHbzqQ6V96cOwKklU_c9DOpT5/exec',
+  URL_WEB_APP: 'https://script.google.com/macros/s/AKfycbyD5hHm0e65oWZUnaQU6EQHUdey0DDnd-AKCrxiTtTz3_E36wqGoyhLVHW0SiWztXE7/exec',
   TIMEOUT_LOGIN_MS: 50000,
   TIMEOUT_MODULO_MS: 30000
 };
