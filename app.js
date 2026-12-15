@@ -23,6 +23,7 @@ const telaMenu = document.getElementById('telaMenu');
 const telaSubAgendamentos = document.getElementById('telaSubAgendamentos');
 const telaSubEquipamentos = document.getElementById('telaSubEquipamentos');
 const telaSubBloqueioRetiradas = document.getElementById('telaSubBloqueioRetiradas');
+const telaSubBeta = document.getElementById('telaSubBeta');
 const frameContainer = document.getElementById('frameContainer');
 const frameNovaOS = document.getElementById('frameNovaOS');
 const erroEl = document.getElementById('erro');
@@ -128,7 +129,8 @@ function _zoomMostrar(mostrar) {
 
 // ---------- GRUPOS DE MÓDULOS ----------
 const GRUPOS_DE_MODULOS = {
-  '  'agendamentos': ['novas_instalacoes', 'novaos', 'concluir', 'reagendar', 'cancelar', 'envio_links', 'kanban'],,
+  'agendamentos': ['novas_instalacoes', 'novaos', 'concluir', 'reagendar', 'cancelar', 'envio_links'],
+  'beta_testes': ['kanban'],
   'bloqueio_retiradas': ['bloqueio_sinal', 'retiradas', 'relatorio_sisgetrak'],
   'equipamentos': ['estoque_envio', 'estoque_pendentes', 'estoque_saldo', 'estoque_entrada_manual', 'cadastrar_equipamento'],
   'relatorios': ['relatorio_agendamentos']
@@ -156,7 +158,8 @@ function aplicarPermissoes() {
   const GRUPOS = {
     'telaSubAgendamentos': GRUPOS_DE_MODULOS['agendamentos'],
     'telaSubBloqueioRetiradas': GRUPOS_DE_MODULOS['bloqueio_retiradas'],
-    'telaSubEquipamentos': GRUPOS_DE_MODULOS['equipamentos']
+    'telaSubEquipamentos': GRUPOS_DE_MODULOS['equipamentos'],
+    'telaSubBeta': GRUPOS_DE_MODULOS['beta_testes']
   };
 
   Object.keys(GRUPOS).forEach(function (telaId) {
@@ -269,7 +272,8 @@ function _telaPorNome(nome) {
     menu: telaMenu,
     agendamentos: telaSubAgendamentos,
     equipamentos: telaSubEquipamentos,
-    bloqueio_retiradas: telaSubBloqueioRetiradas
+    bloqueio_retiradas: telaSubBloqueioRetiradas,
+    beta: telaSubBeta
   }[nome] || telaMenu;
 }
 
@@ -278,6 +282,7 @@ function _esconderTelasMenu() {
   telaSubAgendamentos.style.display = 'none';
   telaSubEquipamentos.style.display = 'none';
   telaSubBloqueioRetiradas.style.display = 'none';
+  telaSubBeta.style.display = 'none';
 }
 
 function _limparIframe() {
@@ -372,6 +377,7 @@ function mostrarMenu() { _mostrarTela('menu'); }
 function mostrarSubAgendamentos() { _mostrarTela('agendamentos'); }
 function mostrarSubEquipamentos() { _mostrarTela('equipamentos'); }
 function mostrarSubBloqueioRetiradas() { _mostrarTela('bloqueio_retiradas'); }
+function mostrarSubBeta() { _mostrarTela('beta'); }
 
 function mostrarLogin() {
   telaLogin.style.display = 'block';
@@ -428,12 +434,13 @@ document.querySelectorAll('#telaMenu .menu-card').forEach(function (card) {
     if (modulo === 'agendamentos') { mostrarSubAgendamentos(); return; }
     if (modulo === 'equipamentos') { mostrarSubEquipamentos(); return; }
     if (modulo === 'bloqueio_retiradas') { mostrarSubBloqueioRetiradas(); return; }
+    if (modulo === 'beta_testes') { mostrarSubBeta(); return; }
 
     abrirModuloOuNovaAba(modulo);
   });
 });
 
-['#telaSubAgendamentos', '#telaSubEquipamentos', '#telaSubBloqueioRetiradas'].forEach(function (sel) {
+['#telaSubAgendamentos', '#telaSubEquipamentos', '#telaSubBloqueioRetiradas', '#telaSubBeta'].forEach(function (sel) {
   document.querySelectorAll(sel + ' .menu-card').forEach(function (card) {
     card.addEventListener('click', function () {
       if (card.classList.contains('disabled')) return;
