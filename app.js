@@ -4,7 +4,7 @@
 
 // ---------- CONFIGURAÇÃO ----------
 const CONFIG = {
-  URL_WEB_APP: 'https://script.google.com/macros/s/AKfycbzMTOHCpYPbV_RUvL3LCFDEFCy7YMYKhClCYP1tY8byW65XTT1zAflMbpu5PNmGnLnQ/exec',
+  URL_WEB_APP: 'https://script.google.com/macros/s/AKfycbwg4SnqW4xsd3FXOCbltnZ6CYbas_eItjpIkFXusQ7SMNyowKNX8WT0B10A4xsSgPam/exec',
   TIMEOUT_LOGIN_MS: 50000,
   TIMEOUT_MODULO_MS: 30000
 };
@@ -128,7 +128,7 @@ function _zoomMostrar(mostrar) {
 
 // ---------- GRUPOS DE MÓDULOS ----------
 const GRUPOS_DE_MODULOS = {
-  'agendamentos': ['novas_instalacoes', 'novaos', 'concluir', 'reagendar', 'cancelar', 'envio_links'],
+  '  'agendamentos': ['novas_instalacoes', 'novaos', 'concluir', 'reagendar', 'cancelar', 'envio_links', 'kanban'],,
   'bloqueio_retiradas': ['bloqueio_sinal', 'retiradas', 'relatorio_sisgetrak'],
   'equipamentos': ['estoque_envio', 'estoque_pendentes', 'estoque_saldo', 'estoque_entrada_manual', 'cadastrar_equipamento'],
   'relatorios': ['relatorio_agendamentos']
